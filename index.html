@@ -1014,10 +1014,14 @@
             return String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
         }
 
-        // Only allow web links or simple relative file names (e.g. sleepy-duck.png)
+        // Allow web links and relative file paths (e.g. media/atom-karınca.jpeg);
+        // block other schemes such as javascript:
         function safeUrl(url) {
             const u = String(url || '').trim();
-            return (/^https?:\/\//i.test(u) || /^[\w\-./]+$/.test(u)) ? u : '#';
+            if (!u) return '#';
+            if (/^https?:\/\//i.test(u)) return u;
+            if (/^[a-z][a-z0-9+.\-]*:/i.test(u) || u.startsWith('//')) return '#';
+            try { return encodeURI(decodeURI(u)); } catch (e) { return encodeURI(u); }
         }
 
         // Pick the field for the current language, e.g. name_tr / name_en
