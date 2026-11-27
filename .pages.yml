@@ -1,0 +1,230 @@
+# Pages CMS ayarları — sefagok sitesi
+# Panel: https://app.pagescms.org (GitHub hesabınla giriş)
+# Her bölüm content/ klasöründeki bir JSON dosyasını düzenler.
+
+# Panelden yüklenen resimler (blog kapakları, yazı içi görseller) media/ klasörüne kaydedilir
+media:
+  input: media
+  output: media
+
+content:
+  - name: about
+    label: Hakkımda
+    type: file
+    path: content/about.json
+    format: json
+    fields:
+      - name: bio_tr
+        label: Biyografi (Türkçe)
+        type: text
+        description: Paragrafları ayırmak için araya boş bir satır bırak.
+      - name: bio_en
+        label: Biyografi (İngilizce)
+        type: text
+        description: Paragrafları ayırmak için araya boş bir satır bırak.
+      - name: maps_url
+        label: Google Haritalar Yerel Rehber profil linki
+        type: string
+
+  - name: skills
+    label: Beceriler
+    type: file
+    path: content/skills.json
+    format: json
+    list:
+      collapsible:
+        collapsed: true
+        summary: "{name_en}"
+    fields:
+      - name: name_en
+        label: Ad (İngilizce)
+        type: string
+        required: true
+      - name: name_tr
+        label: Ad (Türkçe)
+        type: string
+      - name: icon
+        label: İkon
+        type: string
+        description: "Font Awesome ikon sınıfı, ör. fa-solid fa-code. İkonlar: fontawesome.com/search?ic=free"
+      - name: color
+        label: Renk
+        type: select
+        options:
+          values: [sky, indigo, purple, pink, amber, cyan, emerald, lime, rose, teal, blue, fuchsia]
+
+  - name: education
+    label: Eğitim
+    type: file
+    path: content/education.json
+    format: json
+    list:
+      collapsible:
+        collapsed: true
+        summary: "{school_tr} ({start} – {end})"
+    fields:
+      - name: school_tr
+        label: Okul (Türkçe)
+        type: string
+        required: true
+      - name: school_en
+        label: Okul (İngilizce)
+        type: string
+      - name: degree_tr
+        label: Bölüm / Derece (Türkçe)
+        type: string
+      - name: degree_en
+        label: Bölüm / Derece (İngilizce)
+        type: string
+      - name: start
+        label: Başlangıç yılı
+        type: string
+      - name: end
+        label: Bitiş yılı
+        type: string
+        description: Devam ediyorsa ör. "Devam ediyor" yazabilirsin.
+
+  - name: projects
+    label: Projeler
+    type: file
+    path: content/projects.json
+    format: json
+    list:
+      collapsible:
+        collapsed: true
+        summary: "{name}"
+    fields:
+      - name: name
+        label: Proje adı
+        type: string
+        required: true
+      - name: url
+        label: GitHub linki
+        type: string
+        description: ör. https://github.com/sefaagokk/CropTrack
+      - name: icon
+        label: İkon
+        type: string
+        description: "Font Awesome sınıfı (ör. fa-solid fa-seedling) ya da sitedeki bir resim dosyası (ör. sleepy-duck.png)."
+      - name: color
+        label: Renk
+        type: select
+        options:
+          values: [sky, indigo, purple, pink, amber, cyan, emerald, lime, rose, teal, blue, fuchsia]
+
+  - name: books
+    label: Kitaplar (1000Kitap şeridi)
+    type: file
+    path: content/books.json
+    format: json
+    list:
+      collapsible:
+        collapsed: true
+        summary: "{title} — {author}"
+    fields:
+      - name: title
+        label: Kitap adı
+        type: string
+        required: true
+      - name: author
+        label: Yazar
+        type: string
+      - name: cover
+        label: Kapak resmi linki
+        type: string
+        description: Kapak resminin adresi (https://...). Boş bırakılırsa kitap adıyla bir yer tutucu gösterilir.
+      - name: fallback_cover
+        label: Yedek kapak linki (isteğe bağlı)
+        type: string
+        description: İlk kapak yüklenemezse bu denenir.
+      - name: link
+        label: Tıklayınca gidilecek link
+        type: string
+        description: 1000Kitap'taki kitap sayfasının linkini verirsen kapak oradan otomatik çekilmeye çalışılır.
+
+  - name: publications
+    label: Yayınlar
+    type: file
+    path: content/publications.json
+    format: json
+    list:
+      collapsible:
+        collapsed: true
+        summary: "{title} ({year})"
+    fields:
+      - name: title
+        label: Başlık
+        type: string
+        required: true
+      - name: type
+        label: Yayın türü
+        type: select
+        options:
+          values:
+            - name: article
+              label: Makale
+            - name: conference
+              label: Bildiri
+            - name: thesis
+              label: Tez
+            - name: chapter
+              label: Kitap bölümü
+            - name: other
+              label: Diğer
+      - name: authors
+        label: Yazarlar
+        type: string
+        description: ör. Sefa Gök, Ayşe Yılmaz
+      - name: venue
+        label: Dergi / Konferans / Kurum
+        type: string
+      - name: year
+        label: Yıl
+        type: string
+      - name: url
+        label: Link (DOI, PDF ya da yayın sayfası)
+        type: string
+      - name: summary
+        label: Kısa özet (isteğe bağlı)
+        type: text
+
+  - name: blog
+    label: Blog yazıları
+    type: file
+    path: content/blog.json
+    format: json
+    list:
+      collapsible:
+        collapsed: true
+        summary: "{date} — {title}"
+    fields:
+      - name: title
+        label: Başlık
+        type: string
+        required: true
+      - name: date
+        label: Tarih
+        type: date
+        options:
+          format: yyyy-MM-dd
+      - name: lang
+        label: Yazının dili
+        type: select
+        options:
+          values:
+            - name: tr
+              label: Türkçe
+            - name: en
+              label: İngilizce
+      - name: cover
+        label: Kapak resmi (isteğe bağlı)
+        type: image
+      - name: summary
+        label: Kısa özet
+        type: text
+        description: Yazı listesinde başlığın altında görünür.
+      - name: body
+        label: Yazı
+        type: rich-text
+        options:
+          format: html

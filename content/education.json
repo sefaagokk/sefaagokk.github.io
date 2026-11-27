@@ -1,0 +1,42 @@
+[
+  {
+    "school_en": "Süleyman Demirel University",
+    "school_tr": "Süleyman Demirel Üniversitesi",
+    "degree_en": "Computer Engineering, Bachelor's Degree",
+    "degree_tr": "Bilgisayar Mühendisliği, Lisans Derecesi",
+    "start": "2021",
+    "end": "2025"
+  },
+  {
+    "school_en": "Kadirli Çukurova College",
+    "school_tr": "Kadirli Çukurova Koleji",
+    "degree_en": "High School",
+    "degree_tr": "Lise",
+    "start": "2018",
+    "end": "2020"
+  },
+  {
+    "school_en": "Gülten Ali Ziyan Anatolian High School",
+    "school_tr": "Gülten Ali Ziyan Anadolu Lisesi",
+    "degree_en": "High School",
+    "degree_tr": "Lise",
+    "start": "2016",
+    "end": "2018"
+  },
+  {
+    "school_en": "Cevdet Paşa Secondary School",
+    "school_tr": "Cevdet Paşa Ortaokulu",
+    "degree_en": "Middle School",
+    "degree_tr": "Ortaokul",
+    "start": "2012",
+    "end": "2016"
+  },
+  {
+    "school_en": "Cevdet Paşa Primary School",
+    "school_tr": "Cevdet Paşa İlköğretim Okulu",
+    "degree_en": "Elementary School",
+    "degree_tr": "İlkokul",
+    "start": "2008",
+    "end": "2012"
+  }
+]

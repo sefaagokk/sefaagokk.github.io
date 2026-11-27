@@ -1,0 +1,39 @@
+[
+  {
+    "title": "Kendime Düşünceler",
+    "author": "Marcus Aurelius",
+    "cover": "https://covers.openlibrary.org/b/isbn/9780140449334-L.jpg?default=false",
+    "link": "https://1000kitap.com/sefaagokk"
+  },
+  {
+    "title": "Can't Hurt Me",
+    "author": "David Goggins",
+    "cover": "https://covers.openlibrary.org/b/isbn/9781544512280-L.jpg?default=false",
+    "link": "https://1000kitap.com/sefaagokk"
+  },
+  {
+    "title": "Bitcoin Standardı",
+    "author": "Saifedean Ammous",
+    "cover": "https://covers.openlibrary.org/b/isbn/9781119473862-L.jpg?default=false",
+    "link": "https://1000kitap.com/sefaagokk"
+  },
+  {
+    "title": "Martin Eden",
+    "author": "Jack London",
+    "cover": "https://covers.openlibrary.org/b/isbn/9780140187724-L.jpg?default=false",
+    "link": "https://1000kitap.com/sefaagokk"
+  },
+  {
+    "title": "Dövüş Kulübü",
+    "author": "Chuck Palahniuk",
+    "cover": "https://covers.openlibrary.org/b/isbn/9780393327342-L.jpg?default=false",
+    "link": "https://1000kitap.com/sefaagokk"
+  },
+  {
+    "title": "Fâtih Sultan Mehmed",
+    "author": "İlber Ortaylı",
+    "cover": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a3/Gentile_Bellini_003.jpg/440px-Gentile_Bellini_003.jpg",
+    "link": "https://1000kitap.com/kitap/fatih-sultan-mehmed--489123",
+    "fallback_cover": "https://i.dr.com.tr/cache/600x600-0/originals/0002171085001-1.jpg"
+  }
+]

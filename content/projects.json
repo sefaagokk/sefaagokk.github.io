@@ -1,0 +1,14 @@
+[
+  {
+    "name": "CropTrack",
+    "url": "https://github.com/sefaagokk/CropTrack",
+    "icon": "fa-solid fa-seedling",
+    "color": "emerald"
+  },
+  {
+    "name": "Sleepy Duck",
+    "url": "https://github.com/sefaagokk/sleppyduck",
+    "icon": "sleepy-duck.png",
+    "color": "amber"
+  }
+]

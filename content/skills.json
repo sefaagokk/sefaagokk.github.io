@@ -1,0 +1,50 @@
+[
+  {
+    "name_en": "Programming",
+    "name_tr": "Programming",
+    "icon": "fa-solid fa-terminal",
+    "color": "indigo"
+  },
+  {
+    "name_en": "Object Oriented Programming",
+    "name_tr": "Object Oriented Programming",
+    "icon": "fa-solid fa-object-group",
+    "color": "pink"
+  },
+  {
+    "name_en": "Data Structures",
+    "name_tr": "Data Structures",
+    "icon": "fa-solid fa-diagram-project",
+    "color": "amber"
+  },
+  {
+    "name_en": "Operating Systems",
+    "name_tr": "İşletim Sistemleri",
+    "icon": "fa-solid fa-microchip",
+    "color": "cyan"
+  },
+  {
+    "name_en": "Blockchain",
+    "name_tr": "Blockchain",
+    "icon": "fa-solid fa-cubes",
+    "color": "purple"
+  },
+  {
+    "name_en": "Web Development",
+    "name_tr": "Web Development",
+    "icon": "fa-solid fa-globe",
+    "color": "sky"
+  },
+  {
+    "name_en": "Mobile Development",
+    "name_tr": "Mobil Geliştirme",
+    "icon": "fa-solid fa-mobile-screen-button",
+    "color": "emerald"
+  },
+  {
+    "name_en": "Game Development",
+    "name_tr": "Oyun Geliştirme",
+    "icon": "fa-solid fa-gamepad",
+    "color": "lime"
+  }
+]

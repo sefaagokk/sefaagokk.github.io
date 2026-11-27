@@ -1,0 +1,1565 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title>Sefa Gök</title>
+    <!-- Favicon: spp.jpeg -->
+    <link rel="icon" type="image/jpeg" href="spp.jpeg">
+    <link rel="shortcut icon" type="image/jpeg" href="spp.jpeg">
+    <link rel="apple-touch-icon" href="spp.jpeg">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Space Grotesk -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <!-- DOMPurify: cleans blog post HTML before it is shown -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Space Grotesk', 'sans-serif'],
+                    },
+                    colors: {
+                        space: {
+                            950: '#03040b',
+                            900: '#070913',
+                            800: '#0f172a',
+                        },
+                        letterboxd: {
+                            orange: '#ff8000',
+                            green: '#00e054',
+                            blue: '#40bcf4',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Cosmic Styles & Animations */
+        html, body {
+            background-color: #03040b;
+            color: #f8fafc;
+            overflow-x: hidden;
+            width: 100%;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        /* Smooth horizontal touch scrolling & snap on mobile */
+        .touch-scroll-x {
+            -webkit-overflow-scrolling: touch;
+            scroll-snap-type: x proximity;
+        }
+        .touch-scroll-x > * {
+            scroll-snap-align: start;
+        }
+
+        /* Background & FX Canvases */
+        #starfield-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        #fx-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 60;
+            pointer-events: none;
+        }
+
+        /* Header: transparent at the top, frosted glass once the page scrolls */
+        #site-header {
+            border-bottom: 1px solid transparent;
+            transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease, backdrop-filter 0.3s ease;
+        }
+        #site-header.is-scrolled {
+            background-color: rgba(3, 4, 11, 0.72);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+            box-shadow: 0 10px 30px -15px rgba(0, 0, 0, 0.7);
+        }
+
+        /* Blog post body (HTML written in the admin panel) */
+        .post-body { color: #cbd5e1; font-size: 0.95rem; line-height: 1.8; }
+        @media (min-width: 640px) { .post-body { font-size: 1.05rem; } }
+        .post-body > * + * { margin-top: 1.1em; }
+        .post-body h2 { font-family: 'Space Grotesk', sans-serif; font-size: 1.45em; font-weight: 700; color: #fff; line-height: 1.3; margin-top: 1.8em; }
+        .post-body h3 { font-family: 'Space Grotesk', sans-serif; font-size: 1.2em; font-weight: 700; color: #fff; line-height: 1.35; margin-top: 1.6em; }
+        .post-body h4 { font-weight: 700; color: #f1f5f9; margin-top: 1.4em; }
+        .post-body strong { color: #f8fafc; font-weight: 600; }
+        .post-body a { color: #7dd3fc; text-decoration: underline; text-underline-offset: 3px; }
+        .post-body a:hover { color: #bae6fd; }
+        .post-body ul { list-style: disc; padding-left: 1.4em; }
+        .post-body ol { list-style: decimal; padding-left: 1.4em; }
+        .post-body li + li { margin-top: 0.35em; }
+        .post-body blockquote { border-left: 3px solid #a78bfa; padding: 0.2em 0 0.2em 1em; color: #e2e8f0; font-style: italic; }
+        .post-body code { background: rgba(148, 163, 184, 0.15); padding: 0.15em 0.4em; border-radius: 6px; font-size: 0.88em; }
+        .post-body pre { background: #0b1120; border: 1px solid #1e293b; border-radius: 12px; padding: 1em; overflow-x: auto; }
+        .post-body pre code { background: none; padding: 0; }
+        .post-body img { max-width: 100%; height: auto; border-radius: 12px; }
+        .post-body hr { border: 0; border-top: 1px solid #1e293b; }
+        .post-body table { width: 100%; border-collapse: collapse; font-size: 0.9em; }
+        .post-body th, .post-body td { border: 1px solid #1e293b; padding: 0.5em 0.7em; text-align: left; }
+
+        /* Glassmorphism Panels */
+        .cosmic-window {
+            background: rgba(10, 15, 30, 0.78);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(99, 102, 241, 0.28);
+            box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.85), 0 0 40px -10px rgba(56, 189, 248, 0.15);
+        }
+
+        /* Custom Scrollbar for inner windows */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.4);
+            border-radius: 8px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(99, 102, 241, 0.45);
+            border-radius: 8px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: rgba(56, 189, 248, 0.75);
+        }
+
+        /* Chronological Education Timeline Animations */
+        @keyframes timelineLineGrow {
+            0% { transform: scaleY(0); opacity: 0; }
+            100% { transform: scaleY(1); opacity: 1; }
+        }
+
+        @keyframes timelineItemReveal {
+            0% {
+                opacity: 0;
+                transform: translateY(22px) translateX(-10px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) translateX(0);
+            }
+        }
+
+        @keyframes timelineDotPulse {
+            0%, 100% {
+                box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.6), 0 0 12px rgba(56, 189, 248, 0.8);
+            }
+            50% {
+                box-shadow: 0 0 0 6px rgba(56, 189, 248, 0), 0 0 20px rgba(56, 189, 248, 1);
+            }
+        }
+
+        .edu-timeline-line {
+            transform-origin: top;
+            animation: timelineLineGrow 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        .edu-timeline-item {
+            opacity: 0;
+            animation: timelineItemReveal 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        .edu-timeline-dot {
+            animation: timelineDotPulse 2.4s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-sky-500 selection:text-white">
+
+    <!-- 1. DYNAMIC STARFIELD BACKGROUND CANVAS -->
+    <canvas id="starfield-canvas"></canvas>
+
+    <!-- 2. KEYBOARD & CLICK STARBURST FX CANVAS -->
+    <canvas id="fx-canvas"></canvas>
+
+    <!-- 3. HEADER / NAVIGATION BAR (Transparent & Seamless) -->
+    <header id="site-header" class="fixed top-0 left-0 right-0 z-40 bg-transparent border-none shadow-none transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-8 h-16 sm:h-20 flex items-center justify-between gap-3">
+            
+            <!-- Top-Left: Only Name "Sefa Gök" -->
+            <button onclick="navigateTo('home')" class="text-left group focus:outline-none">
+                <span class="font-display text-xl sm:text-2xl font-bold tracking-tight bg-gradient-to-r from-white via-sky-200 to-indigo-300 bg-clip-text text-transparent group-hover:from-sky-400 group-hover:to-purple-400 transition-all duration-300">
+                    Sefa Gök
+                </span>
+            </button>
+
+            <!-- Center Navigation Links: Hakkımda, Yayınlar, Blog, Projelerim -->
+            <nav class="hidden md:flex items-center gap-1 lg:gap-2">
+                <button onclick="navigateTo('about')" data-nav="about" class="nav-btn px-4 py-1.5 rounded-full text-sm font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-all">
+                    <span data-i18n="nav_about">Hakkımda</span>
+                </button>
+                <button onclick="navigateTo('publications')" data-nav="publications" class="nav-btn px-4 py-1.5 rounded-full text-sm font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-all">
+                    <span data-i18n="nav_publications">Yayınlar</span>
+                </button>
+                <button onclick="navigateTo('blog')" data-nav="blog" class="nav-btn px-4 py-1.5 rounded-full text-sm font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-all">
+                    <span data-i18n="nav_blog">Blog</span>
+                </button>
+                <button onclick="navigateTo('projects')" data-nav="projects" class="nav-btn px-4 py-1.5 rounded-full text-sm font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-all">
+                    <span data-i18n="nav_projects">Projelerim</span>
+                </button>
+            </nav>
+
+            <!-- Right Controls: Language Toggle (Only TR/EN with Active Highlight) + Mobile Menu Button -->
+            <div class="flex items-center gap-2.5">
+                <!-- Language Switcher Button (No Globe Icon, Highlighted Active Pill) -->
+                <button id="lang-toggle-btn" onclick="toggleLanguage()" class="relative flex items-center gap-1 p-1 rounded-full bg-slate-900/60 border border-slate-700/60 text-xs sm:text-sm font-semibold transition-all" title="Switch Language / Dil Değiştir">
+                    <span id="lang-tr" class="px-2.5 py-0.5 rounded-full text-slate-400 hover:text-slate-200 transition-all">TR</span>
+                    <span id="lang-en" class="px-2.5 py-0.5 rounded-full bg-sky-500 text-slate-950 font-bold shadow-[0_0_12px_rgba(56,189,248,0.5)] transition-all">EN</span>
+                </button>
+
+                <!-- Mobile Navigation Hamburger -->
+                <button onclick="toggleMobileMenu()" aria-label="Menu" class="md:hidden w-9 h-9 rounded-full bg-slate-900/80 border border-slate-700/70 flex items-center justify-center text-slate-200 hover:text-sky-400 active:scale-95 transition-all">
+                    <i id="mobile-menu-icon" class="fa-solid fa-bars text-sm"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Dropdown Navigation -->
+        <div id="mobile-menu" class="hidden md:hidden mx-4 mt-1 rounded-2xl bg-slate-950/95 backdrop-blur-xl border border-slate-800/90 p-2.5 space-y-1 shadow-2xl">
+            <button onclick="navigateTo('about'); toggleMobileMenu();" data-nav="about" class="nav-btn w-full text-left px-4 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white transition-all flex items-center justify-between">
+                <span data-i18n="nav_about">About</span>
+                <i class="fa-solid fa-chevron-right text-[10px] text-slate-500"></i>
+            </button>
+            <button onclick="navigateTo('publications'); toggleMobileMenu();" data-nav="publications" class="nav-btn w-full text-left px-4 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white transition-all flex items-center justify-between">
+                <span data-i18n="nav_publications">Publications</span>
+                <i class="fa-solid fa-chevron-right text-[10px] text-slate-500"></i>
+            </button>
+            <button onclick="navigateTo('blog'); toggleMobileMenu();" data-nav="blog" class="nav-btn w-full text-left px-4 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white transition-all flex items-center justify-between">
+                <span data-i18n="nav_blog">Blog</span>
+                <i class="fa-solid fa-chevron-right text-[10px] text-slate-500"></i>
+            </button>
+            <button onclick="navigateTo('projects'); toggleMobileMenu();" data-nav="projects" class="nav-btn w-full text-left px-4 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white transition-all flex items-center justify-between">
+                <span data-i18n="nav_projects">Projects</span>
+                <i class="fa-solid fa-chevron-right text-[10px] text-slate-500"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <main class="relative z-10 flex-grow pt-16 sm:pt-20 pb-24 sm:pb-16">
+
+        <!-- ========================================== -->
+        <!-- PAGE 1: ANA SAYFA (HOME)                   -->
+        <!-- ========================================== -->
+        <section id="page-home" class="page-section block">
+            
+            <!-- HERO SECTION (Full Dynamic Viewport Centered for Mobile & Desktop) -->
+            <div class="min-h-[calc(100dvh-4rem)] sm:min-h-[calc(100dvh-5rem)] flex flex-col items-center justify-center px-4 py-10 relative">
+
+                <!-- Profile Photo in Round Glowing Frame -->
+                <!-- Warp stars radiate from this frame's center (see animateStars) -->
+                <div class="relative mt-6 sm:mt-10 mb-6 sm:mb-8">
+                    <!-- Soft cosmic glow behind the frame (brightens during rocket boost) -->
+                    <div id="profile-glow" class="absolute -inset-3 rounded-full bg-gradient-to-tr from-sky-500/40 via-indigo-500/30 to-purple-500/40 blur-xl" style="transition: transform 0.5s ease;"></div>
+                    <!-- Gradient ring -->
+                    <div id="profile-frame" class="relative w-40 h-40 sm:w-52 sm:h-52 md:w-60 md:h-60 rounded-full p-[3px] bg-gradient-to-tr from-sky-400 via-indigo-400 to-purple-400 shadow-[0_0_30px_rgba(56,189,248,0.35)]">
+                        <img src="sefagok.jpeg" alt="Sefa Gök" draggable="false"
+                             class="w-full h-full rounded-full object-cover border-4 border-slate-950">
+                    </div>
+                </div>
+
+                <!-- Name & Title -->
+                <h1 class="font-display text-4xl sm:text-6xl md:text-7xl font-bold tracking-tight text-white text-center mb-3 drop-shadow-[0_4px_24px_rgba(56,189,248,0.25)]">
+                    Sefa Gök
+                </h1>
+                
+                <p class="font-display text-base sm:text-xl md:text-2xl font-medium bg-gradient-to-r from-sky-400 via-indigo-400 to-purple-400 bg-clip-text text-transparent tracking-wide mb-8 text-center" data-i18n="hero_title">
+                    Computer Engineer
+                </p>
+
+                <!-- "Daha Fazla" (More) Smooth Scroll Button -->
+                <button onclick="scrollToLetterboxd()" class="group relative inline-flex items-center gap-3 px-6 sm:px-7 py-3 sm:py-3.5 rounded-full bg-gradient-to-r from-sky-500/20 via-indigo-500/20 to-purple-500/20 hover:from-sky-500/35 hover:to-purple-500/35 border border-sky-400/40 hover:border-sky-400 text-white font-medium text-sm sm:text-base transition-all duration-300 shadow-[0_0_25px_rgba(56,189,248,0.2)] hover:shadow-[0_0_35px_rgba(56,189,248,0.45)] active:scale-95">
+                    <span data-i18n="btn_more">More</span>
+                    <span class="w-6 h-6 rounded-full bg-sky-500/20 flex items-center justify-center group-hover:translate-y-1 transition-transform">
+                        <i class="fa-solid fa-arrow-down text-xs text-sky-300"></i>
+                    </span>
+                </button>
+            </div>
+
+            <!-- SCROLLED SECTION: COMPACT HORIZONTAL LETTERBOXD & 1000KITAP WINDOWS -->
+            <div id="letterboxd-section" class="max-w-5xl mx-auto px-3.5 sm:px-6 py-8 sm:py-16 space-y-6 sm:space-y-8">
+                
+                <!-- 1. LETTERBOXD COMPACT SINGLE-ROW WINDOW -->
+                <div class="cosmic-window rounded-2xl overflow-hidden">
+                    <!-- Minimal Window Header Bar -->
+                    <div class="bg-slate-900/90 border-b border-slate-800/90 px-3.5 sm:px-5 py-3 flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="flex items-center gap-1 shrink-0">
+                                <span class="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-[#ff8000]"></span>
+                                <span class="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-[#00e054]"></span>
+                                <span class="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-[#40bcf4]"></span>
+                            </span>
+                            <span class="font-display text-xs sm:text-base font-semibold text-white truncate" data-i18n="lb_window_title">
+                                Letterboxd — Watched Movies & Series
+                            </span>
+                        </div>
+
+                        <!-- Far-Right Account Link Button -->
+                        <a href="https://letterboxd.com/sefagok/" target="_blank" rel="noopener noreferrer" class="px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl bg-slate-800/90 hover:bg-sky-500/20 border border-slate-700 hover:border-sky-400/50 text-[11px] sm:text-xs font-medium text-slate-200 hover:text-sky-300 transition-all inline-flex items-center gap-1.5 shrink-0">
+                            <span>@sefagok</span>
+                            <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                        </a>
+                    </div>
+
+                    <!-- Single-Row Horizontal Scrolling Film Strip -->
+                    <div class="p-3.5 sm:p-5">
+                        <div id="watchlist-grid" class="flex flex-nowrap items-stretch gap-3 sm:gap-4 overflow-x-auto pb-2 custom-scrollbar touch-scroll-x scroll-smooth">
+                            <!-- Populated dynamically by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. 1000KİTAP COMPACT SINGLE-ROW WINDOW -->
+                <div class="cosmic-window rounded-2xl overflow-hidden">
+                    <!-- Minimal Window Header Bar -->
+                    <div class="bg-slate-900/90 border-b border-slate-800/90 px-3.5 sm:px-5 py-3 flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="w-5 h-5 sm:w-6 sm:h-6 rounded-lg bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 text-[10px] sm:text-xs shrink-0">
+                                <i class="fa-solid fa-book-open"></i>
+                            </span>
+                            <span class="font-display text-xs sm:text-base font-semibold text-white truncate" data-i18n="books_window_title">
+                                1000Kitap — Read Magazines & Books
+                            </span>
+                        </div>
+
+                        <!-- Far-Right 1000Kitap Account Link Button -->
+                        <a href="https://1000kitap.com/sefaagokk" target="_blank" rel="noopener noreferrer" class="px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl bg-slate-800/90 hover:bg-amber-500/20 border border-slate-700 hover:border-amber-400/50 text-[11px] sm:text-xs font-medium text-slate-200 hover:text-amber-300 transition-all inline-flex items-center gap-1.5 shrink-0">
+                            <span>@sefaagokk</span>
+                            <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                        </a>
+                    </div>
+
+                    <!-- Single-Row Horizontal Scrolling Book Strip -->
+                    <div class="p-3.5 sm:p-5">
+                        <div id="books-grid" class="flex flex-nowrap items-stretch gap-3 sm:gap-4 overflow-x-auto pb-2 custom-scrollbar touch-scroll-x scroll-smooth">
+                            <!-- Populated dynamically by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- BOTTOM-LEFT ROCKET BUTTON (Only Rocket Icon, Mobile Sized) -->
+            <div class="fixed bottom-4 left-4 sm:bottom-6 sm:left-6 z-40">
+                <button
+                    id="rocket-btn"
+                    onclick="triggerRocketBoost()"
+                    class="group relative w-11 h-11 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 hover:from-purple-500/30 hover:to-indigo-600/40 border border-indigo-500/40 hover:border-purple-400 text-white shadow-[0_0_25px_rgba(99,102,241,0.35)] hover:shadow-[0_0_35px_rgba(192,132,252,0.65)] transition-all duration-300 flex items-center justify-center active:scale-90"
+                    title="Rocket Boost!"
+                >
+                    <i id="rocket-icon" class="fa-solid fa-rocket text-lg sm:text-2xl text-sky-400 group-hover:text-purple-300 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"></i>
+                </button>
+            </div>
+
+        </section>
+
+        <!-- ========================================== -->
+        <!-- PAGE 2: HAKKIMDA (ABOUT)                   -->
+        <!-- ========================================== -->
+        <section id="page-about" class="page-section hidden max-w-5xl mx-auto px-3.5 sm:px-6 py-6 sm:py-16">
+            <div class="cosmic-window rounded-2xl p-5 sm:p-10">
+                <div class="flex flex-row items-center justify-between gap-3 pb-6 sm:pb-8 border-b border-slate-800">
+                    <div>
+                        <span class="text-[10px] sm:text-xs font-semibold uppercase tracking-widest text-sky-400" data-i18n="about_badge">PROFILE & BIO</span>
+                        <h2 class="font-display text-2xl sm:text-4xl font-bold text-white mt-0.5" data-i18n="nav_about">About</h2>
+                    </div>
+                    <button onclick="navigateTo('home')" class="text-xs px-3 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 flex items-center gap-1.5 transition-colors shrink-0">
+                        <i class="fa-solid fa-arrow-left text-[10px]"></i>
+                        <span data-i18n="back_home">Back to Home</span>
+                    </button>
+                </div>
+
+                <!-- Biography Text & Google Maps Local Guide Link -->
+                <div class="mt-8 sm:mt-12 p-5 sm:p-8 rounded-2xl bg-slate-900/75 border border-slate-800/90 shadow-lg">
+                    <p id="about-bio" class="text-slate-200 text-sm sm:text-base leading-relaxed font-normal whitespace-pre-line"></p>
+                    <div class="mt-5 sm:mt-6 pt-5 border-t border-slate-800/80 flex flex-wrap items-center gap-3">
+                        <a id="maps-link" href="#" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto justify-center inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 hover:border-emerald-400 text-emerald-300 text-xs sm:text-sm font-medium transition-all">
+                            <i class="fa-solid fa-map-location-dot text-emerald-400"></i>
+                            <span data-i18n="google_maps_btn">Google Maps Local Guide Profile</span>
+                            <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Skills Section -->
+                <div class="mt-8 sm:mt-12 pt-8 sm:pt-12 border-t border-slate-800/70">
+                    <div class="flex items-center gap-2.5 mb-5 sm:mb-6">
+                        <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-400">
+                            <i class="fa-solid fa-code text-xs sm:text-sm"></i>
+                        </span>
+                        <h3 class="font-display text-base sm:text-xl font-bold text-white" data-i18n="skills_section_title">
+                            Skills & Expertise
+                        </h3>
+                    </div>
+
+                    <div id="skills-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-4">
+                        <!-- Rendered from content/skills.json -->
+                    </div>
+                </div>
+
+                <!-- Chronological Education Timeline -->
+                <div class="mt-8 sm:mt-12 pt-8 sm:pt-12 border-t border-slate-800/70">
+                    <div class="flex items-center gap-2.5 mb-6 sm:mb-8">
+                        <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-sky-500/15 border border-sky-500/30 flex items-center justify-center text-sky-400">
+                            <i class="fa-solid fa-graduation-cap text-xs sm:text-sm"></i>
+                        </span>
+                        <h3 class="font-display text-base sm:text-xl font-bold text-white" data-i18n="edu_section_title">
+                            Education History
+                        </h3>
+                    </div>
+
+                    <div id="education-timeline" class="relative pl-5 sm:pl-8 space-y-5 sm:space-y-7">
+                        <div class="edu-timeline-line absolute left-2 sm:left-3.5 top-2 bottom-2 w-0.5 bg-gradient-to-b from-sky-400 via-indigo-500 to-purple-500/40"></div>
+                        <!-- Items rendered from content/education.json -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- PAGE 3: YAYINLAR (PUBLICATIONS)            -->
+        <!-- ========================================== -->
+        <section id="page-publications" class="page-section hidden max-w-5xl mx-auto px-3.5 sm:px-6 py-6 sm:py-16">
+            <div class="cosmic-window rounded-2xl p-5 sm:p-10">
+                <div class="flex flex-row items-center justify-between gap-3 pb-5 border-b border-slate-800">
+                    <div>
+                        <span class="text-[10px] sm:text-xs font-semibold uppercase tracking-widest text-indigo-400" data-i18n="pub_badge">ACADEMIC & TECHNICAL WORK</span>
+                        <h2 class="font-display text-2xl sm:text-4xl font-bold text-white mt-0.5" data-i18n="nav_publications">Publications</h2>
+                    </div>
+                    <button onclick="navigateTo('home')" class="text-xs px-3 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 flex items-center gap-1.5 transition-colors shrink-0">
+                        <i class="fa-solid fa-arrow-left text-[10px]"></i>
+                        <span data-i18n="back_home">Back to Home</span>
+                    </button>
+                </div>
+
+                <!-- Empty State Message (shown while there are no publications) -->
+                <div id="pub-empty" class="py-12 sm:py-16 flex flex-col items-center justify-center text-center">
+                    <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-indigo-500/10 border border-indigo-500/25 flex items-center justify-center text-indigo-400 mb-4">
+                        <i class="fa-regular fa-folder-open text-xl sm:text-2xl"></i>
+                    </div>
+                    <h3 class="font-display text-base sm:text-xl font-semibold text-white mb-1" data-i18n="no_content_title">
+                        No content available yet
+                    </h3>
+                    <p class="text-xs sm:text-sm text-slate-400 max-w-md" data-i18n="no_content_desc">
+                        New posts and updates will be shared here soon.
+                    </p>
+                </div>
+
+                <!-- Publications list (from content/publications.json) -->
+                <div id="pub-list" class="hidden mt-6 sm:mt-8 space-y-4 sm:space-y-5"></div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- PAGE 4: BLOG                               -->
+        <!-- ========================================== -->
+        <section id="page-blog" class="page-section hidden max-w-5xl mx-auto px-3.5 sm:px-6 py-6 sm:py-16">
+            <div class="cosmic-window rounded-2xl p-5 sm:p-10">
+                <div class="flex flex-row items-center justify-between gap-3 pb-5 border-b border-slate-800">
+                    <div>
+                        <span class="text-[10px] sm:text-xs font-semibold uppercase tracking-widest text-purple-400" data-i18n="blog_badge">ARTICLES & NOTES</span>
+                        <h2 class="font-display text-2xl sm:text-4xl font-bold text-white mt-0.5" data-i18n="nav_blog">Blog</h2>
+                    </div>
+                    <button onclick="navigateTo('home')" class="text-xs px-3 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 flex items-center gap-1.5 transition-colors shrink-0">
+                        <i class="fa-solid fa-arrow-left text-[10px]"></i>
+                        <span data-i18n="back_home">Back to Home</span>
+                    </button>
+                </div>
+
+                <!-- Empty State Message (shown while there are no posts) -->
+                <div id="blog-empty" class="py-12 sm:py-16 flex flex-col items-center justify-center text-center">
+                    <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-purple-500/10 border border-purple-500/25 flex items-center justify-center text-purple-400 mb-4">
+                        <i class="fa-regular fa-pen-to-square text-xl sm:text-2xl"></i>
+                    </div>
+                    <h3 class="font-display text-base sm:text-xl font-semibold text-white mb-1" data-i18n="no_content_title">
+                        No content available yet
+                    </h3>
+                    <p class="text-xs sm:text-sm text-slate-400 max-w-md" data-i18n="no_content_desc">
+                        New posts and updates will be shared here soon.
+                    </p>
+                </div>
+
+                <!-- Post list (from content/blog.json) -->
+                <div id="blog-list" class="hidden mt-6 sm:mt-8 grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6"></div>
+
+                <!-- Single post view (opened via #post-... links) -->
+                <article id="blog-post" class="hidden mt-6 sm:mt-8"></article>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- PAGE 5: PROJELERİM (PROJECTS)              -->
+        <!-- ========================================== -->
+        <section id="page-projects" class="page-section hidden max-w-5xl mx-auto px-3.5 sm:px-6 py-6 sm:py-16">
+            <div class="cosmic-window rounded-2xl p-5 sm:p-10">
+                <div class="flex flex-row items-center justify-between gap-3 pb-5 border-b border-slate-800">
+                    <div>
+                        <span class="text-[10px] sm:text-xs font-semibold uppercase tracking-widest text-emerald-400" data-i18n="proj_badge">PORTFOLIO & OPEN SOURCE</span>
+                        <h2 class="font-display text-2xl sm:text-4xl font-bold text-white mt-0.5" data-i18n="nav_projects">Projects</h2>
+                    </div>
+                    <button onclick="navigateTo('home')" class="text-xs px-3 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 flex items-center gap-1.5 transition-colors shrink-0">
+                        <i class="fa-solid fa-arrow-left text-[10px]"></i>
+                        <span data-i18n="back_home">Back to Home</span>
+                    </button>
+                </div>
+
+                <div id="projects-grid" class="mt-6 sm:mt-8 grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+                    <!-- Rendered from content/projects.json -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ===================================================== -->
+    <!-- BOTTOM-RIGHT CONTACT WIDGET (MOBILE SAFE & RESPONSIVE)-->
+    <!-- ===================================================== -->
+    <div id="contact-widget" class="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 flex flex-col items-end">
+        
+        <!-- Pop-up Contact Window -->
+        <div
+            id="contact-popup"
+            class="hidden mb-3 w-[calc(100vw-2rem)] max-w-sm cosmic-window rounded-2xl overflow-hidden shadow-2xl border border-sky-500/30 transition-all duration-300 origin-bottom-right"
+        >
+            <!-- Popup Header -->
+            <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 px-4 sm:px-5 py-3.5 border-b border-slate-800 flex items-center justify-between">
+                <h3 class="font-display font-bold text-xs sm:text-sm text-white" data-i18n="contact_title">Sefa Gök - Contact Information</h3>
+                <button onclick="toggleContactPopup()" class="w-7 h-7 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition-colors">
+                    <i class="fa-solid fa-xmark text-xs"></i>
+                </button>
+            </div>
+
+            <!-- Links List (Scrollable on very short mobile screens) -->
+            <div class="p-3.5 sm:p-4 space-y-2 max-h-[68vh] overflow-y-auto custom-scrollbar bg-slate-950/95">
+                
+                <!-- Email: sefagok@proton.me -->
+                <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 hover:border-sky-500/50 transition-all flex items-center justify-between gap-2">
+                    <a href="mailto:sefagok@proton.me" class="flex items-center gap-3 min-w-0 flex-1 group">
+                        <div class="w-9 h-9 rounded-lg bg-sky-500/15 border border-sky-500/30 flex items-center justify-center text-sky-400 shrink-0 group-hover:scale-105 transition-transform">
+                            <i class="fa-solid fa-envelope"></i>
+                        </div>
+                        <div class="truncate">
+                            <p class="text-[11px] text-slate-400">Proton Mail</p>
+                            <p class="text-xs sm:text-sm font-medium text-white truncate group-hover:text-sky-300">sefagok@proton.me</p>
+                        </div>
+                    </a>
+                    <button onclick="copyEmailAddress()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-sky-500/20 text-slate-300 hover:text-sky-300 text-xs transition-colors shrink-0" title="Adresi Kopyala">
+                        <i id="copy-email-icon" class="fa-regular fa-copy"></i>
+                    </button>
+                </div>
+
+                <!-- LinkedIn: sefagok -->
+                <a href="https://www.linkedin.com/in/sefagok/" target="_blank" rel="noopener noreferrer" class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 hover:border-blue-500/50 transition-all flex items-center justify-between group">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-lg bg-blue-500/15 border border-blue-500/30 flex items-center justify-center text-blue-400 group-hover:scale-105 transition-transform">
+                            <i class="fa-brands fa-linkedin-in"></i>
+                        </div>
+                        <div>
+                            <p class="text-[11px] text-slate-400">LinkedIn</p>
+                            <p class="text-xs sm:text-sm font-medium text-white group-hover:text-blue-300">/in/sefagok</p>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-arrow-up-right-from-square text-xs text-slate-500 group-hover:text-blue-400"></i>
+                </a>
+
+                <!-- GitHub: sefaagokk -->
+                <a href="https://github.com/sefaagokk" target="_blank" rel="noopener noreferrer" class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 hover:border-purple-500/50 transition-all flex items-center justify-between group">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-lg bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-300 group-hover:scale-105 transition-transform">
+                            <i class="fa-brands fa-github"></i>
+                        </div>
+                        <div>
+                            <p class="text-[11px] text-slate-400">GitHub</p>
+                            <p class="text-xs sm:text-sm font-medium text-white group-hover:text-purple-300">@sefaagokk</p>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-arrow-up-right-from-square text-xs text-slate-500 group-hover:text-purple-400"></i>
+                </a>
+
+                <!-- Telegram: sefaagokk -->
+                <a href="https://t.me/sefaagokk" target="_blank" rel="noopener noreferrer" class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 hover:border-sky-400/50 transition-all flex items-center justify-between group">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-lg bg-sky-400/15 border border-sky-400/30 flex items-center justify-center text-sky-400 group-hover:scale-105 transition-transform">
+                            <i class="fa-brands fa-telegram"></i>
+                        </div>
+                        <div>
+                            <p class="text-[11px] text-slate-400">Telegram</p>
+                            <p class="text-xs sm:text-sm font-medium text-white group-hover:text-sky-300">@sefaagokk</p>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-arrow-up-right-from-square text-xs text-slate-500 group-hover:text-sky-400"></i>
+                </a>
+
+                <!-- Discord: sefaagokk -->
+                <a href="https://discord.com/users/sefaagokk" target="_blank" rel="noopener noreferrer" class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 hover:border-indigo-500/50 transition-all flex items-center justify-between group">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-lg bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-400 group-hover:scale-105 transition-transform">
+                            <i class="fa-brands fa-discord"></i>
+                        </div>
+                        <div>
+                            <p class="text-[11px] text-slate-400">Discord</p>
+                            <p class="text-xs sm:text-sm font-medium text-white group-hover:text-indigo-300">@sefaagokk</p>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-arrow-up-right-from-square text-xs text-slate-500 group-hover:text-indigo-400"></i>
+                </a>
+
+                <!-- Instagram: sefaagokk (Placed at the very end as requested) -->
+                <a href="https://www.instagram.com/sefaagokk" target="_blank" rel="noopener noreferrer" class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 hover:border-pink-500/50 transition-all flex items-center justify-between group">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-lg bg-pink-500/15 border border-pink-500/30 flex items-center justify-center text-pink-400 group-hover:scale-105 transition-transform">
+                            <i class="fa-brands fa-instagram"></i>
+                        </div>
+                        <div>
+                            <p class="text-[11px] text-slate-400">Instagram</p>
+                            <p class="text-xs sm:text-sm font-medium text-white group-hover:text-pink-300">@sefaagokk</p>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-arrow-up-right-from-square text-xs text-slate-500 group-hover:text-pink-400"></i>
+                </a>
+
+                <!-- Copy Feedback Message -->
+                <div id="copy-toast" class="hidden text-center py-1 text-xs font-medium text-emerald-400 bg-emerald-500/10 rounded-lg border border-emerald-500/20" data-i18n="email_copied">
+                    E-posta adresi panoya kopyalandı!
+                </div>
+            </div>
+        </div>
+
+        <!-- Floating Contact Button -->
+        <button
+            onclick="toggleContactPopup()"
+            class="group flex items-center gap-2 px-4 sm:px-5 py-3 sm:py-3.5 rounded-full bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white font-semibold text-xs sm:text-sm shadow-[0_0_25px_rgba(56,189,248,0.4)] hover:shadow-[0_0_35px_rgba(99,102,241,0.65)] transition-all duration-300 active:scale-95"
+        >
+            <i class="fa-solid fa-paper-plane text-xs group-hover:rotate-12 transition-transform"></i>
+            <span data-i18n="contact_btn">Contact</span>
+        </button>
+    </div>
+
+    <!-- ===================================================== -->
+    <!-- JAVASCRIPT: STARFIELD, LIGHTWEIGHT FX, WARP & I18N    -->
+    <!-- ===================================================== -->
+    <script>
+        /* -----------------------------------------------------------
+         * MULTI-LANGUAGE SUPPORT (TR / EN)
+         * ----------------------------------------------------------- */
+        let currentLang = 'en';
+
+        const translations = {
+            en: {
+                nav_about: "About",
+                nav_publications: "Publications",
+                nav_blog: "Blog",
+                nav_projects: "Projects",
+                hero_title: "Computer Engineer",
+                btn_more: "More",
+                lb_window_title: "Letterboxd — Watched Movies & Series",
+                books_window_title: "1000Kitap — Read Magazines & Books",
+                about_badge: "PROFILE & BIO",
+                back_home: "Back to Home",
+                google_maps_btn: "Google Maps Local Guide Profile",
+                skills_section_title: "Skills & Expertise",
+                edu_section_title: "Education History",
+                edu_period: "Period",
+                pub_type_article: "Article",
+                pub_type_conference: "Conference Paper",
+                pub_type_thesis: "Thesis",
+                pub_type_chapter: "Book Chapter",
+                pub_type_other: "Publication",
+                pub_view: "View publication",
+                blog_read_more: "Read more",
+                blog_all_posts: "All posts",
+                blog_lang_tr: "Turkish",
+                blog_lang_en: "English",
+                pub_badge: "ACADEMIC & TECHNICAL WORK",
+                blog_badge: "ARTICLES & NOTES",
+                proj_badge: "PORTFOLIO & OPEN SOURCE",
+                no_content_title: "No content available yet.",
+                no_content_desc: "New posts and updates will be shared here soon.",
+                view_on_github: "View on GitHub",
+                contact_title: "Sefa Gök - Contact Information",
+                email_copied: "Email address copied to clipboard!",
+                contact_btn: "Contact"
+            },
+            tr: {
+                nav_about: "Hakkımda",
+                nav_publications: "Yayınlar",
+                nav_blog: "Blog",
+                nav_projects: "Projelerim",
+                hero_title: "Bilgisayar Mühendisi",
+                btn_more: "Daha Fazla",
+                lb_window_title: "Letterboxd — İzlediğim Film ve Diziler",
+                books_window_title: "1000Kitap — Okuduğum Dergi ve Kitaplar",
+                about_badge: "PROFİL & ÖZGEÇMİŞ",
+                back_home: "Ana Sayfaya Dön",
+                google_maps_btn: "Google Haritalar Yerel Rehber Profilim",
+                skills_section_title: "Beceriler",
+                edu_section_title: "Eğitim Bilgileri",
+                edu_period: "Dönem",
+                pub_type_article: "Makale",
+                pub_type_conference: "Bildiri",
+                pub_type_thesis: "Tez",
+                pub_type_chapter: "Kitap Bölümü",
+                pub_type_other: "Yayın",
+                pub_view: "Yayını incele",
+                blog_read_more: "Devamını oku",
+                blog_all_posts: "Tüm yazılar",
+                blog_lang_tr: "Türkçe",
+                blog_lang_en: "İngilizce",
+                pub_badge: "AKADEMİK & TEKNİK ÇALIŞMALAR",
+                blog_badge: "YAZILAR & NOTLAR",
+                proj_badge: "PORTFOLYO & AÇIK KAYNAK",
+                no_content_title: "Henüz içerik bulunmuyor.",
+                no_content_desc: "Yakında burada yeni içerikler paylaşılacak.",
+                view_on_github: "GitHub'da İncele",
+                contact_title: "Sefa Gök - İletişim Bilgileri",
+                email_copied: "E-posta adresi panoya kopyalandı!",
+                contact_btn: "İletişime Geç"
+            }
+        };
+
+        function getSavedLanguage() {
+            try {
+                const saved = localStorage.getItem('siteLang');
+                return (saved === 'tr' || saved === 'en') ? saved : 'en';
+            } catch (e) {
+                return 'en';
+            }
+        }
+
+        function applyLanguage(lang) {
+            currentLang = lang;
+            try { localStorage.setItem('siteLang', lang); } catch (e) {}
+            document.documentElement.lang = lang;
+
+            const dict = translations[lang] || translations.en;
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (dict[key]) {
+                    el.textContent = dict[key];
+                }
+            });
+
+            if (typeof renderLocalizedContent === 'function') renderLocalizedContent();
+
+            const trPill = document.getElementById('lang-tr');
+            const enPill = document.getElementById('lang-en');
+            if (trPill && enPill) {
+                if (lang === 'tr') {
+                    trPill.className = 'px-2.5 py-0.5 rounded-full bg-sky-500 text-slate-950 font-bold shadow-[0_0_12px_rgba(56,189,248,0.5)] transition-all';
+                    enPill.className = 'px-2.5 py-0.5 rounded-full text-slate-400 hover:text-slate-200 transition-all';
+                } else {
+                    enPill.className = 'px-2.5 py-0.5 rounded-full bg-sky-500 text-slate-950 font-bold shadow-[0_0_12px_rgba(56,189,248,0.5)] transition-all';
+                    trPill.className = 'px-2.5 py-0.5 rounded-full text-slate-400 hover:text-slate-200 transition-all';
+                }
+            }
+        }
+
+        function toggleLanguage() {
+            applyLanguage(currentLang === 'en' ? 'tr' : 'en');
+        }
+
+        /* -----------------------------------------------------------
+         * PAGE NAVIGATION & SMOOTH SCROLLING
+         * ----------------------------------------------------------- */
+        function navigateTo(pageId, keepHash = false) {
+            if (!keepHash) {
+                if (location.hash.startsWith('#post-')) history.replaceState(null, '', location.pathname + location.search);
+                if (typeof currentPostSlug !== 'undefined' && currentPostSlug) { currentPostSlug = null; renderBlogList(); }
+            }
+
+            document.querySelectorAll('.page-section').forEach(sec => {
+                sec.classList.add('hidden');
+                sec.classList.remove('block');
+            });
+
+            const target = document.getElementById(`page-${pageId}`);
+            if (target) {
+                target.classList.remove('hidden');
+                target.classList.add('block');
+            }
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                if (btn.getAttribute('data-nav') === pageId) {
+                    btn.classList.add('text-sky-400', 'bg-white/10');
+                    btn.classList.remove('text-slate-300');
+                } else {
+                    btn.classList.remove('text-sky-400', 'bg-white/10');
+                    btn.classList.add('text-slate-300');
+                }
+            });
+
+            if (pageId === 'about') {
+                const items = document.querySelectorAll('#education-timeline .edu-timeline-item');
+                items.forEach(item => {
+                    item.style.animation = 'none';
+                    void item.offsetWidth;
+                    item.style.animation = '';
+                });
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            const icon = document.getElementById('mobile-menu-icon');
+            if (!menu) return;
+            menu.classList.toggle('hidden');
+            if (icon) {
+                icon.className = menu.classList.contains('hidden')
+                    ? 'fa-solid fa-bars'
+                    : 'fa-solid fa-xmark';
+            }
+        }
+
+        function scrollToLetterboxd() {
+            const section = document.getElementById('letterboxd-section');
+            if (section) {
+                section.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        /* -----------------------------------------------------------
+         * CONTACT POPUP & CLIPBOARD COPY
+         * ----------------------------------------------------------- */
+        function toggleContactPopup() {
+            const popup = document.getElementById('contact-popup');
+            if (popup) {
+                popup.classList.toggle('hidden');
+            }
+        }
+
+        // Close the contact popup when clicking/tapping anywhere outside it
+        document.addEventListener('click', (e) => {
+            const popup = document.getElementById('contact-popup');
+            const widget = document.getElementById('contact-widget');
+            if (!popup || popup.classList.contains('hidden')) return;
+            if (widget && !widget.contains(e.target)) {
+                popup.classList.add('hidden');
+            }
+        });
+
+        function copyEmailAddress() {
+            const email = 'sefagok@proton.me';
+            const tempInput = document.createElement('textarea');
+            tempInput.value = email;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+
+            const toast = document.getElementById('copy-toast');
+            const icon = document.getElementById('copy-email-icon');
+            if (toast) toast.classList.remove('hidden');
+            if (icon) icon.className = 'fa-solid fa-check text-emerald-400';
+
+            setTimeout(() => {
+                if (toast) toast.classList.add('hidden');
+                if (icon) icon.className = 'fa-regular fa-copy';
+            }, 2200);
+        }
+
+        /* -----------------------------------------------------------
+         * LETTERBOXD & 1000KITAP HORIZONTAL STRIPS
+         * ----------------------------------------------------------- */
+        const fallbackMovies = [
+            {
+                title: "Interstellar",
+                year: "2014",
+                rating: "★★★★★",
+                poster: "https://a.ltrbxd.com/resized/film-poster/1/1/7/6/2/1/117621-interstellar-0-300-0-450-crop.jpg",
+                link: "https://letterboxd.com/sefagok/"
+            },
+            {
+                title: "Inception",
+                year: "2010",
+                rating: "★★★★★",
+                poster: "https://a.ltrbxd.com/resized/sm/upload/sv/95/s9/4j/inception-0-300-0-450-crop.jpg",
+                link: "https://letterboxd.com/sefagok/"
+            },
+            {
+                title: "The Prestige",
+                year: "2006",
+                rating: "★★★★½",
+                poster: "https://a.ltrbxd.com/resized/film-poster/5/1/1/4/7/51147-the-prestige-0-300-0-450-crop.jpg",
+                link: "https://letterboxd.com/sefagok/"
+            },
+            {
+                title: "Dune: Part Two",
+                year: "2024",
+                rating: "★★★★★",
+                poster: "https://a.ltrbxd.com/resized/film-poster/6/1/7/4/4/3/617443-dune-part-two-0-300-0-450-crop.jpg",
+                link: "https://letterboxd.com/sefagok/"
+            },
+            {
+                title: "Fight Club",
+                year: "1999",
+                rating: "★★★★★",
+                poster: "https://a.ltrbxd.com/resized/film-poster/5/1/5/6/8/51568-fight-club-0-300-0-450-crop.jpg",
+                link: "https://letterboxd.com/sefagok/"
+            },
+            {
+                title: "Oppenheimer",
+                year: "2023",
+                rating: "★★★★½",
+                poster: "https://a.ltrbxd.com/resized/film-poster/7/8/4/3/2/8/784328-oppenheimer-0-300-0-450-crop.jpg",
+                link: "https://letterboxd.com/sefagok/"
+            },
+            {
+                title: "The Matrix",
+                year: "1999",
+                rating: "★★★★★",
+                poster: "https://a.ltrbxd.com/resized/film-poster/5/1/5/1/8/51518-the-matrix-0-300-0-450-crop.jpg",
+                link: "https://letterboxd.com/sefagok/"
+            },
+            {
+                title: "Whiplash",
+                year: "2014",
+                rating: "★★★★★",
+                poster: "https://a.ltrbxd.com/resized/sm/upload/cl/dn/kr/f1/4C9LHDxMsoYI0S3iMPZdm3Oevwo-0-300-0-450-crop.jpg",
+                link: "https://letterboxd.com/sefagok/"
+            }
+        ];
+
+        function renderMovies(movies) {
+            const grid = document.getElementById('watchlist-grid');
+            if (!grid) return;
+
+            grid.innerHTML = movies.map(movie => `
+                <a href="${movie.link || 'https://letterboxd.com/sefagok/'}" target="_blank" rel="noopener noreferrer"
+                   class="group relative w-28 sm:w-36 shrink-0 rounded-xl overflow-hidden bg-slate-900 border border-slate-800 hover:border-sky-400/60 transition-all duration-300 flex flex-col shadow-md hover:-translate-y-1">
+                    <div class="relative aspect-[2/3] w-full overflow-hidden bg-slate-950">
+                        <img src="${movie.poster}" alt="${movie.title}" loading="lazy"
+                             onerror="this.onerror=null;this.src='https://placehold.co/300x450/0f172a/38bdf8?text=${encodeURIComponent(movie.title)}';"
+                             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                    </div>
+                    <div class="p-2 sm:p-2.5 flex flex-col justify-between flex-grow bg-slate-950/90">
+                        <h4 class="font-display text-[11px] sm:text-xs font-semibold text-white truncate group-hover:text-sky-300 transition-colors" title="${movie.title}">
+                            ${movie.title}
+                        </h4>
+                        <div class="flex items-center justify-between mt-1 text-[10px] text-slate-400">
+                            <span>${movie.year || ''}</span>
+                            <span class="text-emerald-400 font-medium">${movie.rating || ''}</span>
+                        </div>
+                    </div>
+                </a>
+            `).join('');
+        }
+
+        async function loadLetterboxdFeed() {
+            renderMovies(fallbackMovies);
+            try {
+                const rssUrl = encodeURIComponent('https://letterboxd.com/sefagok/rss/');
+                const res = await fetch(`https://api.rss2json.com/v1/api.json?rss_url=${rssUrl}`);
+                if (!res.ok) return;
+                const data = await res.json();
+                if (data && Array.isArray(data.items) && data.items.length > 0) {
+                    const parsed = data.items.slice(0, 12).map(item => {
+                        const imgMatch = item.description ? item.description.match(/<img[^>]+src="([^">]+)"/) : null;
+                        const rawTitle = item.title || 'Film';
+                        const parts = rawTitle.split(' - ');
+                        const titleAndYear = parts[0] || rawTitle;
+                        const rating = parts[1] || '';
+                        const yearMatch = titleAndYear.match(/,\s*(\d{4})$/);
+                        const year = yearMatch ? yearMatch[1] : '';
+                        const cleanTitle = titleAndYear.replace(/,\s*\d{4}$/, '').trim();
+                        return {
+                            title: cleanTitle,
+                            year: year,
+                            rating: rating,
+                            poster: imgMatch ? imgMatch[1] : 'https://placehold.co/300x450/0f172a/38bdf8?text=Film',
+                            link: item.link || 'https://letterboxd.com/sefagok/'
+                        };
+                    });
+                    if (parsed.length > 0) {
+                        renderMovies(parsed);
+                    }
+                }
+            } catch (err) {
+                // Keep fallbackMovies if RSS proxy is unavailable
+            }
+        }
+
+        /* -----------------------------------------------------------
+         * SITE CONTENT — edited from the Pages CMS admin panel.
+         * Lives in content/*.json; this code only draws it.
+         * ----------------------------------------------------------- */
+        const CONTENT_FILES = ['about', 'skills', 'education', 'projects', 'books', 'publications', 'blog'];
+        const siteContent = {};
+
+        function esc(value) {
+            return String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        }
+
+        // Only allow web links or simple relative file names (e.g. sleepy-duck.png)
+        function safeUrl(url) {
+            const u = String(url || '').trim();
+            return (/^https?:\/\//i.test(u) || /^[\w\-./]+$/.test(u)) ? u : '#';
+        }
+
+        // Pick the field for the current language, e.g. name_tr / name_en
+        function pick(item, field) {
+            return (item && (item[field + '_' + currentLang] || item[field + '_en'])) || '';
+        }
+
+        const SKILL_COLORS = {
+            sky: { icon: 'text-sky-400', hover: 'hover:border-sky-500/40' },
+            indigo: { icon: 'text-indigo-400', hover: 'hover:border-indigo-500/40' },
+            purple: { icon: 'text-purple-400', hover: 'hover:border-purple-500/40' },
+            pink: { icon: 'text-pink-400', hover: 'hover:border-pink-500/40' },
+            amber: { icon: 'text-amber-400', hover: 'hover:border-amber-500/40' },
+            cyan: { icon: 'text-cyan-400', hover: 'hover:border-cyan-500/40' },
+            emerald: { icon: 'text-emerald-400', hover: 'hover:border-emerald-500/40' },
+            lime: { icon: 'text-lime-400', hover: 'hover:border-lime-500/40' },
+            rose: { icon: 'text-rose-400', hover: 'hover:border-rose-500/40' },
+            teal: { icon: 'text-teal-400', hover: 'hover:border-teal-500/40' },
+            blue: { icon: 'text-blue-400', hover: 'hover:border-blue-500/40' },
+            fuchsia: { icon: 'text-fuchsia-400', hover: 'hover:border-fuchsia-500/40' }
+        };
+
+        const PROJECT_COLORS = {
+            sky: { card: 'hover:border-sky-500/60', box: 'bg-sky-500/15 border-sky-500/30 text-sky-400', hoverText: 'group-hover:text-sky-300', footer: 'text-sky-400' },
+            indigo: { card: 'hover:border-indigo-500/60', box: 'bg-indigo-500/15 border-indigo-500/30 text-indigo-400', hoverText: 'group-hover:text-indigo-300', footer: 'text-indigo-400' },
+            purple: { card: 'hover:border-purple-500/60', box: 'bg-purple-500/15 border-purple-500/30 text-purple-400', hoverText: 'group-hover:text-purple-300', footer: 'text-purple-400' },
+            pink: { card: 'hover:border-pink-500/60', box: 'bg-pink-500/15 border-pink-500/30 text-pink-400', hoverText: 'group-hover:text-pink-300', footer: 'text-pink-400' },
+            amber: { card: 'hover:border-amber-400/60', box: 'bg-amber-400/15 border-amber-400/30 text-amber-300', hoverText: 'group-hover:text-amber-300', footer: 'text-amber-300' },
+            cyan: { card: 'hover:border-cyan-500/60', box: 'bg-cyan-500/15 border-cyan-500/30 text-cyan-400', hoverText: 'group-hover:text-cyan-300', footer: 'text-cyan-400' },
+            emerald: { card: 'hover:border-emerald-500/60', box: 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400', hoverText: 'group-hover:text-emerald-300', footer: 'text-emerald-400' },
+            lime: { card: 'hover:border-lime-500/60', box: 'bg-lime-500/15 border-lime-500/30 text-lime-400', hoverText: 'group-hover:text-lime-300', footer: 'text-lime-400' },
+            rose: { card: 'hover:border-rose-500/60', box: 'bg-rose-500/15 border-rose-500/30 text-rose-400', hoverText: 'group-hover:text-rose-300', footer: 'text-rose-400' },
+            teal: { card: 'hover:border-teal-500/60', box: 'bg-teal-500/15 border-teal-500/30 text-teal-400', hoverText: 'group-hover:text-teal-300', footer: 'text-teal-400' },
+            blue: { card: 'hover:border-blue-500/60', box: 'bg-blue-500/15 border-blue-500/30 text-blue-400', hoverText: 'group-hover:text-blue-300', footer: 'text-blue-400' },
+            fuchsia: { card: 'hover:border-fuchsia-500/60', box: 'bg-fuchsia-500/15 border-fuchsia-500/30 text-fuchsia-400', hoverText: 'group-hover:text-fuchsia-300', footer: 'text-fuchsia-400' }
+        };
+
+        const EDU_STYLES = [
+            { dot: 'edu-timeline-dot bg-sky-400', hover: 'hover:border-sky-500/40', badge: 'text-sky-400 bg-sky-500/10 border-sky-500/20' },
+            { dot: 'bg-indigo-400', hover: 'hover:border-indigo-500/40', badge: 'text-indigo-300 bg-indigo-500/10 border-indigo-500/20' },
+            { dot: 'bg-indigo-400', hover: 'hover:border-indigo-500/40', badge: 'text-indigo-300 bg-indigo-500/10 border-indigo-500/20' },
+            { dot: 'bg-purple-400', hover: 'hover:border-purple-500/40', badge: 'text-purple-300 bg-purple-500/10 border-purple-500/20' }
+        ];
+
+        function renderAbout() {
+            const about = siteContent.about;
+            if (!about) return;
+            const bio = document.getElementById('about-bio');
+            if (bio) bio.textContent = pick(about, 'bio');
+            const maps = document.getElementById('maps-link');
+            if (maps && about.maps_url) maps.href = safeUrl(about.maps_url);
+        }
+
+        function renderSkills() {
+            const grid = document.getElementById('skills-grid');
+            if (!grid || !Array.isArray(siteContent.skills)) return;
+            grid.innerHTML = siteContent.skills.map(skill => {
+                const c = SKILL_COLORS[skill.color] || SKILL_COLORS.sky;
+                return `
+                        <div class="p-3.5 sm:p-4 rounded-xl bg-slate-900/75 border border-slate-800 ${c.hover} transition-all flex items-center gap-2.5">
+                            <i class="${esc(skill.icon || 'fa-solid fa-star')} ${c.icon} text-sm shrink-0"></i>
+                            <span class="text-xs sm:text-sm font-medium text-slate-200 leading-tight">${esc(pick(skill, 'name'))}</span>
+                        </div>`;
+            }).join('');
+        }
+
+        function renderEducation() {
+            const timeline = document.getElementById('education-timeline');
+            if (!timeline || !Array.isArray(siteContent.education)) return;
+            timeline.querySelectorAll('.edu-timeline-item').forEach(el => el.remove());
+            const label = (translations[currentLang] || translations.en).edu_period;
+            timeline.insertAdjacentHTML('beforeend', siteContent.education.map((edu, i) => {
+                const st = EDU_STYLES[Math.min(i, EDU_STYLES.length - 1)];
+                const period = [edu.start, edu.end].filter(Boolean).join(' – ');
+                return `
+                        <div class="edu-timeline-item relative group" style="animation-delay: ${(0.1 + i * 0.15).toFixed(2)}s;">
+                            <span class="${st.dot} absolute -left-[17px] sm:-left-[23px] top-1.5 w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full border-2 border-slate-950"></span>
+                            <div class="p-3.5 sm:p-5 rounded-xl bg-slate-900/75 border border-slate-800 ${st.hover} transition-all">
+                                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 mb-1.5">
+                                    <h4 class="font-display font-bold text-sm sm:text-lg text-white leading-snug">${esc(pick(edu, 'school'))}</h4>
+                                    ${period ? `<span class="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold ${st.badge} px-2.5 py-0.5 sm:py-1 rounded-full border w-fit">${esc(label)}: ${esc(period)}</span>` : ''}
+                                </div>
+                                <p class="text-xs sm:text-sm text-slate-300">${esc(pick(edu, 'degree'))}</p>
+                            </div>
+                        </div>`;
+            }).join(''));
+        }
+
+        function renderProjects() {
+            const grid = document.getElementById('projects-grid');
+            if (!grid || !Array.isArray(siteContent.projects)) return;
+            const viewLabel = (translations[currentLang] || translations.en).view_on_github;
+            grid.innerHTML = siteContent.projects.map(project => {
+                const c = PROJECT_COLORS[project.color] || PROJECT_COLORS.sky;
+                const url = safeUrl(project.url);
+                const repo = String(project.url || '').replace(/^https?:\/\/(www\.)?github\.com\//i, '').replace(/\/+$/, '');
+                const icon = String(project.icon || '');
+                const iconHtml = /\.(png|jpe?g|webp|gif|svg)$/i.test(icon)
+                    ? `<img src="${esc(safeUrl(icon))}" alt="" draggable="false" class="w-8 h-8 sm:w-9 sm:h-9 object-contain group-hover:-rotate-12 transition-transform duration-300">`
+                    : `<i class="${esc(icon || 'fa-solid fa-code')} text-base sm:text-lg"></i>`;
+                return `
+                    <a href="${esc(url)}" target="_blank" rel="noopener noreferrer" class="group p-5 sm:p-6 rounded-xl bg-slate-900/75 border border-slate-800 ${c.card} transition-all duration-300 flex flex-col justify-between hover:-translate-y-1 shadow-lg">
+                        <div>
+                            <div class="flex items-center justify-between gap-3 mb-4">
+                                <span class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl ${c.box} border flex items-center justify-center shrink-0">
+                                    ${iconHtml}
+                                </span>
+                                <span class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-400 ${c.hoverText} transition-colors min-w-0">
+                                    <i class="fa-brands fa-github text-base"></i>
+                                    <span class="truncate">${esc(repo)}</span>
+                                    <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                                </span>
+                            </div>
+                            <h3 class="font-display text-lg sm:text-xl font-bold text-white ${c.hoverText} transition-colors">${esc(project.name)}</h3>
+                        </div>
+                        <div class="mt-5 pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs ${c.footer} font-medium">
+                            <span>${esc(viewLabel)}</span>
+                            <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
+                        </div>
+                    </a>`;
+            }).join('');
+        }
+
+        function renderBooks() {
+            const grid = document.getElementById('books-grid');
+            if (!grid || !Array.isArray(siteContent.books)) return;
+            grid.innerHTML = siteContent.books.map((book, i) => `
+                <a href="${esc(safeUrl(book.link || 'https://1000kitap.com/sefaagokk'))}" target="_blank" rel="noopener noreferrer"
+                   class="group relative w-28 sm:w-36 shrink-0 rounded-xl overflow-hidden bg-slate-900 border border-slate-800 hover:border-amber-400/60 transition-all duration-300 flex flex-col shadow-md hover:-translate-y-1">
+                    <div class="relative aspect-[2/3] w-full overflow-hidden bg-slate-950">
+                        <img data-book="${i}" alt="${esc(book.title)}" loading="lazy" referrerpolicy="no-referrer"
+                             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                    </div>
+                    <div class="p-2 sm:p-2.5 flex flex-col justify-between flex-grow bg-slate-950/90">
+                        <h4 class="font-display text-[11px] sm:text-xs font-semibold text-white truncate group-hover:text-amber-300 transition-colors" title="${esc(book.title)}">${esc(book.title)}</h4>
+                        <p class="text-[10px] text-slate-400 truncate mt-1">${esc(book.author)}</p>
+                    </div>
+                </a>
+            `).join('');
+
+            // Covers: main → fallback → placeholder. Handlers are attached before src is set.
+            grid.querySelectorAll('img[data-book]').forEach(img => {
+                const book = siteContent.books[Number(img.dataset.book)] || {};
+                const placeholder = 'https://placehold.co/300x450/0f172a/fbbf24?text=' + encodeURIComponent(book.title || 'Book');
+                const queue = [book.cover, book.fallback_cover].filter(Boolean).map(safeUrl);
+                const next = () => { img.src = queue.length ? queue.shift() : placeholder; };
+                img.addEventListener('error', () => { if (img.src !== placeholder) next(); });
+                img.addEventListener('load', () => { if (img.naturalWidth <= 2 && img.src !== placeholder) next(); });
+                next();
+
+                // A 1000Kitap book page link: try to use that page's own cover image
+                if (/^https:\/\/1000kitap\.com\/kitap\//i.test(book.link || '')) fetchBookPageCover(img, book.link);
+            });
+        }
+
+        async function fetchBookPageCover(img, pageUrl) {
+            try {
+                const res = await fetch(`https://api.allorigins.win/get?url=${encodeURIComponent(pageUrl)}`);
+                if (!res.ok) return;
+                const data = await res.json();
+                const html = (data && data.contents) || '';
+                const og = html.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i)
+                        || html.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i);
+                if (og && og[1] && /^https:\/\//i.test(og[1])) img.src = og[1];
+            } catch (e) {
+                // Keep the cover from content/books.json
+            }
+        }
+
+        /* ---------- Publications ---------- */
+        function renderPublications() {
+            const list = document.getElementById('pub-list');
+            const empty = document.getElementById('pub-empty');
+            const pubs = Array.isArray(siteContent.publications) ? siteContent.publications.filter(p => p && p.title) : [];
+            if (!list || !empty) return;
+            empty.classList.toggle('hidden', pubs.length > 0);
+            list.classList.toggle('hidden', pubs.length === 0);
+            const t = translations[currentLang] || translations.en;
+            list.innerHTML = [...pubs]
+                .sort((a, b) => (parseInt(b.year, 10) || 0) - (parseInt(a.year, 10) || 0))
+                .map(pub => {
+                    const type = t['pub_type_' + pub.type] || t.pub_type_other;
+                    const link = safeUrl(pub.url);
+                    return `
+                    <article class="p-4 sm:p-6 rounded-xl bg-slate-900/75 border border-slate-800 hover:border-indigo-500/40 transition-all">
+                        <div class="flex flex-wrap items-center gap-2 mb-2.5">
+                            <span class="text-[11px] sm:text-xs font-semibold text-indigo-300 bg-indigo-500/10 border border-indigo-500/20 px-2.5 py-0.5 rounded-full">${esc(type)}</span>
+                            ${pub.year ? `<span class="text-[11px] sm:text-xs font-medium text-slate-400">${esc(pub.year)}</span>` : ''}
+                        </div>
+                        <h3 class="font-display text-base sm:text-lg font-bold text-white leading-snug">${esc(pub.title)}</h3>
+                        ${pub.authors ? `<p class="mt-1.5 text-xs sm:text-sm text-slate-300">${esc(pub.authors)}</p>` : ''}
+                        ${pub.venue ? `<p class="mt-0.5 text-xs sm:text-sm text-slate-400 italic">${esc(pub.venue)}</p>` : ''}
+                        ${pub.summary ? `<p class="mt-3 text-xs sm:text-sm text-slate-300 leading-relaxed whitespace-pre-line">${esc(pub.summary)}</p>` : ''}
+                        ${link !== '#' ? `<a href="${esc(link)}" target="_blank" rel="noopener noreferrer" class="mt-4 inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-indigo-300 hover:text-indigo-200 transition-colors">
+                            <span>${esc(t.pub_view)}</span><i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                        </a>` : ''}
+                    </article>`;
+                }).join('');
+        }
+
+        /* ---------- Blog ---------- */
+        let currentPostSlug = null;
+
+        function slugify(text) {
+            const map = { 'ç': 'c', 'ğ': 'g', 'ı': 'i', 'İ': 'i', 'ö': 'o', 'ş': 's', 'ü': 'u', 'â': 'a', 'î': 'i', 'û': 'u' };
+            return String(text || '').replace(/[çğıİöşüâîû]/g, ch => map[ch] || ch).toLowerCase()
+                .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'post';
+        }
+
+        function getPosts() {
+            const posts = Array.isArray(siteContent.blog) ? siteContent.blog.filter(p => p && p.title) : [];
+            return [...posts]
+                .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')))
+                .map(post => ({ ...post, slug: slugify(post.title) }));
+        }
+
+        function formatDate(value) {
+            const m = String(value || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+            if (!m) return esc(value || '');
+            const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+            return esc(d.toLocaleDateString(currentLang === 'tr' ? 'tr-TR' : 'en-US', { day: 'numeric', month: 'long', year: 'numeric' }));
+        }
+
+        function postMeta(post) {
+            const t = translations[currentLang] || translations.en;
+            const langLabel = post.lang === 'en' ? t.blog_lang_en : (post.lang === 'tr' ? t.blog_lang_tr : '');
+            return `
+                <div class="flex flex-wrap items-center gap-2 text-[11px] sm:text-xs text-slate-400">
+                    ${post.date ? `<span>${formatDate(post.date)}</span>` : ''}
+                    ${langLabel ? `<span class="font-semibold text-purple-300 bg-purple-500/10 border border-purple-500/20 px-2 py-0.5 rounded-full">${esc(langLabel)}</span>` : ''}
+                </div>`;
+        }
+
+        function renderBlogList() {
+            const list = document.getElementById('blog-list');
+            const empty = document.getElementById('blog-empty');
+            const postView = document.getElementById('blog-post');
+            if (!list || !empty || !postView) return;
+            const posts = getPosts();
+            const t = translations[currentLang] || translations.en;
+            postView.classList.add('hidden');
+            empty.classList.toggle('hidden', posts.length > 0);
+            list.classList.toggle('hidden', posts.length === 0);
+            list.innerHTML = posts.map(post => `
+                <a href="#post-${esc(post.slug)}" class="group rounded-xl overflow-hidden bg-slate-900/75 border border-slate-800 hover:border-purple-500/50 transition-all duration-300 flex flex-col hover:-translate-y-1 shadow-lg">
+                    ${post.cover && safeUrl(post.cover) !== '#' ? `<div class="aspect-[16/9] overflow-hidden bg-slate-950"><img src="${esc(safeUrl(post.cover))}" alt="" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"></div>` : ''}
+                    <div class="p-5 sm:p-6 flex flex-col flex-grow">
+                        ${postMeta(post)}
+                        <h3 class="mt-2.5 font-display text-lg sm:text-xl font-bold text-white leading-snug group-hover:text-purple-300 transition-colors">${esc(post.title)}</h3>
+                        ${post.summary ? `<p class="mt-2 text-xs sm:text-sm text-slate-400 leading-relaxed">${esc(post.summary)}</p>` : ''}
+                        <span class="mt-auto pt-4 inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-purple-300">
+                            ${esc(t.blog_read_more)} <i class="fa-solid fa-arrow-right text-[10px] group-hover:translate-x-1 transition-transform"></i>
+                        </span>
+                    </div>
+                </a>`).join('');
+        }
+
+        function cleanPostHtml(html) {
+            if (window.DOMPurify) {
+                const clean = DOMPurify.sanitize(String(html || ''), { USE_PROFILES: { html: true } });
+                const box = document.createElement('div');
+                box.innerHTML = clean;
+                box.querySelectorAll('a[href^="http"]').forEach(a => { a.target = '_blank'; a.rel = 'noopener noreferrer'; });
+                return box.innerHTML;
+            }
+            // Sanitizer unavailable: show the text only, never raw HTML
+            const doc = new DOMParser().parseFromString(String(html || ''), 'text/html');
+            return `<p class="whitespace-pre-line">${esc(doc.body.textContent || '')}</p>`;
+        }
+
+        function openPost(slug) {
+            const post = getPosts().find(p => p.slug === slug);
+            const view = document.getElementById('blog-post');
+            if (!post || !view) { currentPostSlug = null; renderBlogList(); return; }
+            currentPostSlug = slug;
+            const t = translations[currentLang] || translations.en;
+            document.getElementById('blog-list').classList.add('hidden');
+            document.getElementById('blog-empty').classList.add('hidden');
+            view.classList.remove('hidden');
+            view.innerHTML = `
+                <button onclick="closePost()" class="mb-6 text-xs px-3 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 inline-flex items-center gap-1.5 transition-colors">
+                    <i class="fa-solid fa-arrow-left text-[10px]"></i><span>${esc(t.blog_all_posts)}</span>
+                </button>
+                ${postMeta(post)}
+                <h1 class="mt-3 font-display text-2xl sm:text-4xl font-bold text-white leading-tight">${esc(post.title)}</h1>
+                ${post.cover && safeUrl(post.cover) !== '#' ? `<img src="${esc(safeUrl(post.cover))}" alt="" class="mt-6 w-full max-h-[420px] object-cover rounded-2xl border border-slate-800">` : ''}
+                <div class="post-body mt-6 sm:mt-8 max-w-3xl">${cleanPostHtml(post.body)}</div>`;
+        }
+
+        function closePost() {
+            currentPostSlug = null;
+            if (location.hash.startsWith('#post-')) history.replaceState(null, '', location.pathname + location.search);
+            renderBlogList();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // #post-<slug> in the address bar opens that post (shareable links)
+        function handlePostHash() {
+            const hash = decodeURIComponent(location.hash.slice(1));
+            if (hash.startsWith('post-')) {
+                navigateTo('blog', true);
+                openPost(hash.slice(5));
+            } else if (currentPostSlug) {
+                closePost();
+            }
+        }
+        window.addEventListener('hashchange', handlePostHash);
+
+        // Parts that change with the language
+        function renderLocalizedContent() {
+            renderAbout();
+            renderSkills();
+            renderEducation();
+            renderProjects();
+            renderPublications();
+            if (currentPostSlug) openPost(currentPostSlug); else renderBlogList();
+        }
+
+        async function loadContent() {
+            const results = await Promise.allSettled(CONTENT_FILES.map(name =>
+                fetch(`content/${name}.json`, { cache: 'no-cache' }).then(res => {
+                    if (!res.ok) throw new Error(`${name}.json: HTTP ${res.status}`);
+                    return res.json();
+                })
+            ));
+            results.forEach((r, i) => {
+                if (r.status === 'fulfilled') siteContent[CONTENT_FILES[i]] = r.value;
+                else console.warn('Could not load content:', r.reason,
+                    '\nTip: opening index.html by double-click blocks this; use a local server (e.g. VS Code Live Server).');
+            });
+            renderBooks();
+            renderLocalizedContent();
+            if (location.hash.startsWith('#post-')) handlePostHash();
+        }
+
+        /* -----------------------------------------------------------
+         * STARFIELD BACKGROUND & WARP / ROCKET MODE ENGINE
+         * ----------------------------------------------------------- */
+        const starCanvas = document.getElementById('starfield-canvas');
+        const starCtx = starCanvas.getContext('2d');
+
+        let stars = [];
+        let numStars = 450;
+        let isWarpActive = false;
+
+        // Vanishing point of the starfield: the profile frame's center while it is
+        // on screen, otherwise the screen center. Eased so scrolling stays smooth.
+        let vpX = window.innerWidth / 2;
+        let vpY = window.innerHeight / 2;
+
+        function getVanishingTarget() {
+            const frame = document.getElementById('profile-frame');
+            if (frame && frame.offsetParent !== null) {
+                const r = frame.getBoundingClientRect();
+                if (r.bottom > 0 && r.top < window.innerHeight) {
+                    return [r.left + r.width / 2, r.top + r.height / 2];
+                }
+            }
+            return [starCanvas.width / 2, starCanvas.height / 2];
+        }
+
+        function initStars() {
+            starCanvas.width = window.innerWidth;
+            starCanvas.height = window.innerHeight;
+            stars = [];
+            for (let i = 0; i < numStars; i++) {
+                stars.push({
+                    x: (Math.random() - 0.5) * starCanvas.width * 2,
+                    y: (Math.random() - 0.5) * starCanvas.height * 2,
+                    z: Math.random() * starCanvas.width,
+                    size: Math.random() * 1.8 + 0.5,
+                    color: ['#38bdf8', '#818cf8', '#c084fc', '#ffffff'][Math.floor(Math.random() * 4)]
+                });
+            }
+        }
+
+        function animateStars() {
+            starCtx.fillStyle = 'rgba(3, 4, 11, 0.25)';
+            starCtx.fillRect(0, 0, starCanvas.width, starCanvas.height);
+
+            const [tx, ty] = getVanishingTarget();
+            vpX += (tx - vpX) * 0.12;
+            vpY += (ty - vpY) * 0.12;
+            const cx = vpX;
+            const cy = vpY;
+            const speed = isWarpActive ? 32 : 1.2;
+
+            for (let i = 0; i < stars.length; i++) {
+                let s = stars[i];
+                s.z -= speed;
+                if (s.z <= 0) {
+                    s.z = starCanvas.width;
+                    s.x = (Math.random() - 0.5) * starCanvas.width * 2;
+                    s.y = (Math.random() - 0.5) * starCanvas.height * 2;
+                }
+
+                let k = 250 / s.z;
+                let px = s.x * k + cx;
+                let py = s.y * k + cy;
+
+                if (px >= 0 && px <= starCanvas.width && py >= 0 && py <= starCanvas.height) {
+                    let pSize = Math.max(0.1, s.size * k * (isWarpActive ? 2.2 : 1));
+                    starCtx.fillStyle = s.color;
+                    starCtx.beginPath();
+                    starCtx.arc(px, py, pSize, 0, Math.PI * 2);
+                    starCtx.fill();
+
+                    if (isWarpActive) {
+                        let prevK = 250 / (s.z + speed * 2);
+                        let prevPx = s.x * prevK + cx;
+                        let prevPy = s.y * prevK + cy;
+                        starCtx.strokeStyle = s.color;
+                        starCtx.lineWidth = pSize * 1.5;
+                        starCtx.beginPath();
+                        starCtx.moveTo(px, py);
+                        starCtx.lineTo(prevPx, prevPy);
+                        starCtx.stroke();
+                    }
+                }
+            }
+            requestAnimationFrame(animateStars);
+        }
+
+        function triggerRocketBoost() {
+            if (isWarpActive) return;
+            isWarpActive = true;
+
+            const glow = document.getElementById('profile-glow');
+            if (glow) {
+                glow.style.transform = 'scale(1.4)';
+            }
+
+            const rocketBtn = document.getElementById('rocket-btn');
+            if (rocketBtn) {
+                rocketBtn.classList.add('scale-95', 'border-purple-400', 'shadow-[0_0_40px_rgba(192,132,252,0.8)]');
+            }
+
+            setTimeout(() => {
+                isWarpActive = false;
+                if (glow) {
+                    glow.style.transform = '';
+                }
+                if (rocketBtn) {
+                    rocketBtn.classList.remove('scale-95', 'border-purple-400', 'shadow-[0_0_40px_rgba(192,132,252,0.8)]');
+                }
+            }, 2000);
+        }
+
+        /* -----------------------------------------------------------
+         * LIGHTWEIGHT SPARK FX ENGINE (ON CLICK & KEYDOWN)
+         * ----------------------------------------------------------- */
+        const fxCanvas = document.getElementById('fx-canvas');
+        const fxCtx = fxCanvas.getContext('2d');
+        let fxParticles = [];
+
+        function initFx() {
+            fxCanvas.width = window.innerWidth;
+            fxCanvas.height = window.innerHeight;
+        }
+
+        function spawnSpark(x, y) {
+            for (let i = 0; i < 12; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = Math.random() * 5 + 2;
+                fxParticles.push({
+                    x: x,
+                    y: y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    alpha: 1,
+                    decay: Math.random() * 0.04 + 0.03,
+                    color: ['#38bdf8', '#f97316', '#e879f9', '#ffffff'][Math.floor(Math.random() * 4)],
+                    size: Math.random() * 2.5 + 1
+                });
+            }
+        }
+
+        function animateFx() {
+            fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+            for (let i = fxParticles.length - 1; i >= 0; i--) {
+                let p = fxParticles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.alpha -= p.decay;
+
+                if (p.alpha <= 0) {
+                    fxParticles.splice(i, 1);
+                    continue;
+                }
+
+                fxCtx.save();
+                fxCtx.globalAlpha = p.alpha;
+                fxCtx.fillStyle = p.color;
+                fxCtx.beginPath();
+                fxCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                fxCtx.fill();
+                fxCtx.restore();
+            }
+            requestAnimationFrame(animateFx);
+        }
+
+        window.addEventListener('resize', () => {
+            initStars();
+            initFx();
+        });
+
+        window.addEventListener('click', (e) => {
+            spawnSpark(e.clientX, e.clientY);
+        });
+
+        window.addEventListener('touchstart', (e) => {
+            if (e.touches && e.touches.length > 0) {
+                spawnSpark(e.touches[0].clientX, e.touches[0].clientY);
+            }
+        }, { passive: true });
+
+        window.addEventListener('keydown', (e) => {
+            const x = window.innerWidth / 2 + (Math.random() - 0.5) * 200;
+            const y = window.innerHeight / 2 + (Math.random() - 0.5) * 200;
+            spawnSpark(x, y);
+        });
+
+        // Initialize on load
+        window.onload = function() {
+            initStars();
+            animateStars();
+            initFx();
+            animateFx();
+            loadLetterboxdFeed();
+        };
+
+        // Frosted header once the page is scrolled
+        function updateHeaderOnScroll() {
+            const header = document.getElementById('site-header');
+            if (header) header.classList.toggle('is-scrolled', window.scrollY > 8);
+        }
+        window.addEventListener('scroll', updateHeaderOnScroll, { passive: true });
+        updateHeaderOnScroll();
+
+        // Apply saved language right away (script runs after the DOM is parsed)
+        applyLanguage(getSavedLanguage());
+        loadContent();
+    </script>
+</body>
+</html>
