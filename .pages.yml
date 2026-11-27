@@ -4,8 +4,12 @@
 
 # Panelden yüklenen resimler (blog kapakları, yazı içi görseller) media/ klasörüne kaydedilir
 media:
-  input: media
-  output: media
+  - name: images
+    label: Resimler
+    input: media
+    output: media
+    rename: safe
+    categories: [image]
 
 content:
   - name: about
@@ -201,6 +205,8 @@ content:
       - name: cover
         label: Kapak resmi (isteğe bağlı)
         type: image
+        options:
+          media: images
       - name: summary
         label: Kısa özet
         type: text
@@ -208,5 +214,7 @@ content:
       - name: body
         label: Yazı
         type: rich-text
+        description: Yazının arasına resim eklemek için editördeki resim butonunu kullan.
         options:
           format: html
+          media: images
